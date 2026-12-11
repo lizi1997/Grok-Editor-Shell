@@ -83,6 +83,22 @@
       </div>
 
       <div class="setting-group">
+        <label for="preset-select" class="field-label" data-i18n="workspacePreset">Workspace preset:</label>
+        <select id="preset-select" class="text-input">
+          <option value="novel" data-i18n="presetNovel">Novel (NOVEL)</option>
+          <option value="backend" data-i18n="presetBackend">Backend project</option>
+          <option value="thesis" data-i18n="presetThesis">Thesis</option>
+          <option value="meeting" data-i18n="presetMeeting">Meeting notes</option>
+          <option value="custom" data-i18n="presetCustom">Custom</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label for="custom-files-input" class="field-label" data-i18n="customFiles">Custom files (one per line):</label>
+        <textarea id="custom-files-input" class="text-input" rows="6" spellcheck="false" placeholder="chapters/chapter_01.md"></textarea>
+      </div>
+
+      <div class="setting-group">
         <label for="file-input" class="field-label" data-i18n="activeFile">Active file:</label>
         <input type="text" id="file-input" class="text-input" placeholder="chapter_01.md">
       </div>

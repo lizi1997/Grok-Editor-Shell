@@ -22,6 +22,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       themeNotepad: '记事本 (Notepad++)',
       themeMinimal: '极简无边栏',
       workspace: '工作区名称:',
+      workspacePreset: '工作区预设:',
+      presetNovel: '小说创作 (NOVEL)',
+      presetBackend: '后端项目 (backend)',
+      presetThesis: '论文写作 (THESIS)',
+      presetMeeting: '会议记录 (MEETING)',
+      presetCustom: '自定义',
+      customFiles: '自定义文件列表（每行一个）:',
       activeFile: '活动文件名:',
       explorer: '资源管理器侧边栏',
       compactLayout: '紧凑布局 (视口避让)',
@@ -45,6 +52,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       themeNotepad: 'Notepad',
       themeMinimal: 'Minimal',
       workspace: 'Workspace:',
+      workspacePreset: 'Workspace preset:',
+      presetNovel: 'Novel (NOVEL)',
+      presetBackend: 'Backend project (backend)',
+      presetThesis: 'Thesis (THESIS)',
+      presetMeeting: 'Meeting notes (MEETING)',
+      presetCustom: 'Custom',
+      customFiles: 'Custom files (one per line):',
       activeFile: 'Active file:',
       explorer: 'Explorer',
       compactLayout: 'Compact layout',
@@ -65,6 +79,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const autoStandaloneToggle = document.getElementById('auto-standalone-toggle');
   const themeRadios = document.querySelectorAll('input[name="theme"]');
   const workspaceInput = document.getElementById('workspace-input');
+  const presetSelect = document.getElementById('preset-select');
+  const customFilesInput = document.getElementById('custom-files-input');
   const fileInput = document.getElementById('file-input');
   const explorerToggle = document.getElementById('explorer-toggle');
   const compactToggle = document.getElementById('compact-toggle');
@@ -129,6 +145,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     workspaceInput.value = settings.workspaceName || 'NOVEL';
+    if (presetSelect) {
+      const knownPreset = window.GedSettings.WORKSPACE_PRESETS && window.GedSettings.WORKSPACE_PRESETS[settings.preset];
+      presetSelect.value = (settings.preset === 'custom' || knownPreset) ? settings.preset : 'novel';
+    }
+    if (customFilesInput) {
+      const isCustom = presetSelect && presetSelect.value === 'custom';
+      customFilesInput.disabled = !isCustom;
+      // Don't clobber what the user is typing; render() also runs on external changes.
+      if (document.activeElement !== customFilesInput) {
+        customFilesInput.value = (settings.explorerFiles || []).join('\n');
+      }
+    }
     fileInput.value = settings.activeFile || 'chapter_01.md';
 
     explorerToggle.checked = !!settings.explorerVisible;
@@ -211,6 +239,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     const val = workspaceInput.value.trim() || 'NOVEL';
     await window.GedSettings.saveSettings({ workspaceName: val });
   });
+
+  if (presetSelect) {
+    presetSelect.addEventListener('change', async () => {
+      const id = presetSelect.value;
+      if (id === 'custom') {
+        await window.GedSettings.saveSettings({ preset: 'custom' });
+        if (customFilesInput) customFilesInput.focus();
+        return;
+      }
+      const preset = window.GedSettings.WORKSPACE_PRESETS && window.GedSettings.WORKSPACE_PRESETS[id];
+      if (!preset) return;
+      // Applying a preset writes the whole disguise profile at once; the
+      // content script re-renders from the storage change.
+      await window.GedSettings.saveSettings({
+        preset: id,
+        explorerFiles: preset.files,
+        workspaceName: preset.workspaceName,
+        activeFile: preset.activeFile,
+        theme: preset.theme,
+        statusBranch: preset.statusBranch,
+        statusLanguage: preset.statusLanguage,
+        statusErrors: preset.statusErrors
+      });
+    });
+  }
+
+  if (customFilesInput) {
+    customFilesInput.addEventListener('change', async () => {
+      const lines = customFilesInput.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 60);
+      await window.GedSettings.saveSettings({ preset: 'custom', explorerFiles: lines });
+    });
+  }
 
   fileInput.addEventListener('change', async () => {
     const val = fileInput.value.trim() || 'chapter_01.md';
