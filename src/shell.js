@@ -24,7 +24,10 @@
     fileClean: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>',
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
-    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>'
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+    windowMin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    windowMax: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="1"></rect></svg>',
+    windowClose: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
   };
 
   // Static Visual Explorer File Tree Definition
@@ -273,6 +276,8 @@
         brandMasking: false,
         explorerVisible: true,
         privacyOverlay: false,
+        privacyCoverStyle: 'readme',
+        standalone: false,
         preset: 'novel',
         explorerFiles: [],
         statusBranch: 'main',
@@ -844,6 +849,115 @@
           font-size: 13px;
           line-height: 1.5;
         }
+
+        /* Fake OS window controls (standalone app windows only). Every button
+           has a real action: it summons the privacy cover. */
+        .ged-window-btn {
+          background: none;
+          border: none;
+          cursor: pointer;
+          color: var(--ged-topbar-fg, #333333);
+          padding: 4px;
+          border-radius: 3px;
+          display: flex;
+          align-items: center;
+        }
+
+        .ged-window-btn:hover {
+          background: var(--ged-menu-hover-bg, #c8c8c8);
+        }
+
+        .ged-window-btn svg {
+          width: 12px;
+          height: 12px;
+        }
+
+        /* Privacy cover variant: code-review diff */
+        .ged-diff-line {
+          display: block;
+          font-family: Consolas, monospace;
+          font-size: 12.5px;
+          padding: 1px 8px;
+          white-space: pre;
+        }
+
+        .ged-diff-add {
+          background: rgba(46, 160, 67, 0.18);
+        }
+
+        .ged-diff-del {
+          background: rgba(248, 81, 73, 0.18);
+          opacity: 0.85;
+        }
+
+        .ged-diff-hunk {
+          opacity: 0.55;
+        }
+
+        /* Privacy cover variant: spreadsheet */
+        .ged-sheet-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12.5px;
+          margin-top: 8px;
+        }
+
+        .ged-sheet-table th,
+        .ged-sheet-table td {
+          border: 1px solid var(--ged-cover-border, #d0d7de);
+          padding: 7px 10px;
+          text-align: left;
+        }
+
+        .ged-sheet-table th {
+          background: var(--ged-cover-code-bg, #f6f8fa);
+          font-weight: 600;
+        }
+
+        /* Privacy cover variant: video meeting grid */
+        .ged-meeting-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+          gap: 14px;
+          margin: 16px 0;
+        }
+
+        .ged-meeting-tile {
+          border: 1px solid var(--ged-cover-border, #d0d7de);
+          border-radius: 10px;
+          padding: 22px 0 14px;
+          text-align: center;
+          background: var(--ged-cover-code-bg, #f6f8fa);
+        }
+
+        .ged-meeting-tile.speaking {
+          outline: 2px solid var(--ged-statusbar-bg, #007acc);
+          outline-offset: -2px;
+        }
+
+        .ged-meeting-avatar {
+          width: 52px;
+          height: 52px;
+          border-radius: 50%;
+          margin: 0 auto 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #ffffff;
+          font-weight: 700;
+          font-size: 18px;
+        }
+
+        .ged-meeting-name {
+          font-size: 13px;
+          font-weight: 600;
+        }
+
+        .ged-meeting-role {
+          font-size: 11px;
+          opacity: 0.65;
+          margin-top: 3px;
+        }
       `;
       this.shadow.appendChild(style);
     }
@@ -956,6 +1070,87 @@
       const statusLanguageEscaped = this.escapeHtml(this.state.statusLanguage || 'Markdown');
       const statusErrors = (typeof this.state.statusErrors === 'number' && this.state.statusErrors >= 0) ? this.state.statusErrors : 0;
 
+      // Privacy-cover body variants. All are static markup (no external
+      // assets); the page from which the cover is summoned stays untouched.
+      const privacyBodyHtml = (() => {
+        switch (this.state.privacyCoverStyle) {
+          case 'diff':
+            return `
+              <h1>Code Review — orders.ts</h1>
+              <p>${isZh ? '内部评审中的变更与未解决评论。' : 'Pending changes and unresolved review comments.'}</p>
+              <pre><code><span class="ged-diff-line ged-diff-hunk">@@ -42,6 +42,8 @@ export function createOrder(input) {</span><span class="ged-diff-line">   const items = await loadItems(input.itemIds);</span><span class="ged-diff-line ged-diff-del">-  const total = items.reduce((s, i) =&gt; s + i.price, 0);</span><span class="ged-diff-line ged-diff-add">+  const total = items.reduce((s, i) =&gt; s + i.price * i.qty, 0);</span><span class="ged-diff-line ged-diff-add">+  assertPositive(total, 'total must be positive');</span><span class="ged-diff-line">   return { id: nextId(), total, items };</span><span class="ged-diff-line ged-diff-del">-  // TODO: validate currency</span><span class="ged-diff-line ged-diff-add">+  validateCurrency(input.currency);</span></code></pre>
+              <h2>Reviewer comments</h2>
+              <ul>
+                <li><strong>alex-dev:</strong> Please cover the zero-quantity case in tests.</li>
+                <li><strong>chen.wei:</strong> Currency validation should run before the DB write.</li>
+                <li><strong>priya:</strong> Ship it once CI is green on this branch.</li>
+              </ul>`;
+          case 'sheet':
+            return `
+              <h1>Q4 Sprint Tracker</h1>
+              <p>${isZh ? '季度迭代任务进度表（含负责人与截止日期）。' : 'Quarterly sprint task tracker with owners and due dates.'}</p>
+              <table class="ged-sheet-table">
+                <thead><tr><th>Task</th><th>Owner</th><th>Status</th><th>Due</th></tr></thead>
+                <tbody>
+                  <tr><td>Refactor configuration loader</td><td>Alex Morgan</td><td>Done</td><td>Dec 08</td></tr>
+                  <tr><td>Memory leak profiling</td><td>Priya Nair</td><td>In progress</td><td>Dec 15</td></tr>
+                  <tr><td>API schema review</td><td>Chen Wei</td><td>Todo</td><td>Dec 19</td></tr>
+                  <tr><td>E2E regression suite</td><td>Sam Ortiz</td><td>Todo</td><td>Jan 06</td></tr>
+                </tbody>
+              </table>
+              <h2>Notes</h2>
+              <ul>
+                <li>Freeze scope on Dec 20; only critical fixes after that.</li>
+                <li>Release candidate builds every Friday afternoon.</li>
+              </ul>`;
+          case 'meeting':
+            return `
+              <h1>Weekly Sync — Internal</h1>
+              <p>${isZh ? '本周同步会议（已静音 joining 以外人员）。' : 'Weekly team sync. You are muted.'}</p>
+              <div class="ged-meeting-grid">
+                <div class="ged-meeting-tile speaking"><div class="ged-meeting-avatar" style="background:#007acc">AM</div><div class="ged-meeting-name">Alex Morgan</div><div class="ged-meeting-role">${isZh ? '产品经理 · 正在发言' : 'PM · speaking'}</div></div>
+                <div class="ged-meeting-tile"><div class="ged-meeting-avatar" style="background:#d29922">晨</div><div class="ged-meeting-name">陈晨</div><div class="ged-meeting-role">${isZh ? '后端工程师' : 'Backend engineer'}</div></div>
+                <div class="ged-meeting-tile"><div class="ged-meeting-avatar" style="background:#8957e5">P</div><div class="ged-meeting-name">Priya Nair</div><div class="ged-meeting-role">${isZh ? '测试工程师' : 'QA engineer'}</div></div>
+                <div class="ged-meeting-tile"><div class="ged-meeting-avatar" style="background:#1a7f64">S</div><div class="ged-meeting-name">Sam Ortiz</div><div class="ged-meeting-role">${isZh ? '运维工程师' : 'SRE'}</div></div>
+              </div>
+              <h2>Agenda</h2>
+              <ul>
+                <li>Sprint review and demo (${isZh ? '迭代演示' : 'demo slot'})</li>
+                <li>Release timeline for the December build</li>
+                <li>Open questions: staffing for the migration task</li>
+              </ul>`;
+          default:
+            return `
+              <h1>Architecture Documentation &amp; Sprint Goals</h1>
+              <p>${isZh ? '内部项目笔记与技术重构需求规划。' : 'Internal project notes and technical requirements for system module refactoring.'}</p>
+
+              <h2>Active Sprint Checklist</h2>
+              <ul>
+                <li><strong>[DONE]</strong> Refactor configuration loader and boundary handlers (${isZh ? '重构配置加载器与异常边界' : 'core sync'})</li>
+                <li><strong>[DONE]</strong> Memory leak profiling and GC baseline analysis (${isZh ? '内存泄漏与GC基准分析' : 'heap snapshots'})</li>
+                <li><strong>[IN PROGRESS]</strong> Review state management synchronization (${isZh ? '评审跨组件状态同步逻辑' : 'event channel'})</li>
+                <li><strong>[PENDING]</strong> Update API technical specifications and schema (${isZh ? '更新API技术规范文档' : 'spec schema'})</li>
+                <li><strong>[PENDING]</strong> Automated end-to-end regression validation (${isZh ? '自动化端到端回归验证' : 'test suite'})</li>
+              </ul>
+
+              <h2>Core Service Configuration</h2>
+              <pre><code>/**
+ * Project Configuration Schema Validator
+ * Pure offline runtime parameters
+ */
+export const SERVICE_CONFIG = {
+  version: "1.4.0",
+  cluster: "internal-node-pool",
+  concurrencyLimit: 64,
+  timeoutMs: 5000,
+  retryPolicy: {
+    maxAttempts: 3,
+    backoffFactor: 1.5
+  }
+};</code></pre>`;
+        }
+      })();
+
       container.innerHTML = `
         <!-- Top Menu Bar -->
         <header class="ged-topbar">
@@ -1011,6 +1206,11 @@
             ${displayFileEscaped} - ${isNotepad ? 'Notepad' : (isMinimal ? (isZh ? '极简编辑器' : 'Editor') : 'Visual Studio Code')}
           </div>
           <div class="ged-topbar-right">
+            ${this.state.standalone ? `
+            <button class="ged-window-btn" data-window-action="cover" aria-label="${isZh ? '最小化（呼出防窥遮罩）' : 'Minimize (show privacy cover)'}" title="${isZh ? '最小化（呼出防窥遮罩）' : 'Minimize (show privacy cover)'}">${SVG_ICONS.windowMin}</button>
+            <button class="ged-window-btn" data-window-action="cover" aria-label="${isZh ? '最大化（呼出防窥遮罩）' : 'Maximize (show privacy cover)'}" title="${isZh ? '最大化（呼出防窥遮罩）' : 'Maximize (show privacy cover)'}">${SVG_ICONS.windowMax}</button>
+            <button class="ged-window-btn" data-window-action="cover" aria-label="${isZh ? '关闭（呼出防窥遮罩）' : 'Close (show privacy cover)'}" title="${isZh ? '关闭（呼出防窥遮罩）' : 'Close (show privacy cover)'}">${SVG_ICONS.windowClose}</button>
+            ` : ''}
             <button class="ged-topbar-btn" id="ged-btn-privacy" aria-label="${isZh ? '切换防窥遮罩 (Ctrl+Shift+P)' : 'Toggle Privacy Screen (Ctrl+Shift+P)'}" title="${isZh ? '切换防窥遮罩 (Ctrl+Shift+P)' : 'Toggle Privacy Screen (Ctrl+Shift+P)'}">
               ${SVG_ICONS.shield}
             </button>
@@ -1102,33 +1302,7 @@
                 </button>
               </div>
 
-              <h1>Architecture Documentation & Sprint Goals</h1>
-              <p>${isZh ? '内部项目笔记与技术重构需求规划。' : 'Internal project notes and technical requirements for system module refactoring.'}</p>
-
-              <h2>Active Sprint Checklist</h2>
-              <ul>
-                <li><strong>[DONE]</strong> Refactor configuration loader and boundary handlers (${isZh ? '重构配置加载器与异常边界' : 'core sync'})</li>
-                <li><strong>[DONE]</strong> Memory leak profiling and GC baseline analysis (${isZh ? '内存泄漏与GC基准分析' : 'heap snapshots'})</li>
-                <li><strong>[IN PROGRESS]</strong> Review state management synchronization (${isZh ? '评审跨组件状态同步逻辑' : 'event channel'})</li>
-                <li><strong>[PENDING]</strong> Update API technical specifications and schema (${isZh ? '更新API技术规范文档' : 'spec schema'})</li>
-                <li><strong>[PENDING]</strong> Automated end-to-end regression validation (${isZh ? '自动化端到端回归验证' : 'test suite'})</li>
-              </ul>
-
-              <h2>Core Service Configuration</h2>
-              <pre><code>/**
- * Project Configuration Schema Validator
- * Pure offline runtime parameters
- */
-export const SERVICE_CONFIG = {
-  version: "1.4.0",
-  cluster: "internal-node-pool",
-  concurrencyLimit: 64,
-  timeoutMs: 5000,
-  retryPolicy: {
-    maxAttempts: 3,
-    backoffFactor: 1.5
-  }
-};</code></pre>
+              ${privacyBodyHtml}
             </div>
           </div>
         ` : ''}
@@ -1199,6 +1373,14 @@ export const SERVICE_CONFIG = {
           this.toggleExplorer();
         });
       }
+
+      // Fake OS window controls (standalone only): real action is summoning
+      // the privacy cover, so the "window" appears to go away.
+      this.shadow.querySelectorAll('.ged-window-btn[data-window-action="cover"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.togglePrivacyCover(true);
+        });
+      });
 
       // Privacy toggle buttons
       const btnPrivacy = this.shadow.querySelector('#ged-btn-privacy');

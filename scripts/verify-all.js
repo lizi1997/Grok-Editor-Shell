@@ -80,10 +80,12 @@ console.log('\n=== STEP 2B: WORKSPACE PRESETS AUDIT ===');
   }
   const sanitized = settingsModule.sanitizeSettings({
     preset: 'bogus',
+    privacyCoverStyle: 'bogus',
     explorerFiles: [' a.md ', 42, '', 'b.ts', 'a.md'],
     statusErrors: -5,
     statusBranch: ''
   });
+  if (sanitized.privacyCoverStyle !== 'readme') throw new Error('Invalid privacyCoverStyle must fall back to readme');
   if (sanitized.preset !== 'novel') throw new Error('Invalid preset must fall back to novel');
   if (JSON.stringify(sanitized.explorerFiles) !== JSON.stringify(['a.md', 'b.ts'])) {
     throw new Error('explorerFiles sanitize failed: ' + JSON.stringify(sanitized.explorerFiles));

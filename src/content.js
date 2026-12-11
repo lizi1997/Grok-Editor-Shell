@@ -84,7 +84,10 @@
       // Feed settings into the shell BEFORE mounting so the first render
       // already uses the saved theme/language (updateSettings is a no-render
       // merge while unmounted); mount() then renders exactly once.
-      window.GedShell.updateSettings(currentSettings);
+      // `standalone` is a transient shell-only flag (never persisted via
+      // saveSettings): it lets the shell render fake window controls only
+      // in Chrome app-mode windows.
+      window.GedShell.updateSettings({ ...currentSettings, standalone: isStandaloneWindow() });
       window.GedShell.mount();
 
       // Update document title
