@@ -134,6 +134,12 @@
       <!-- Screen Privacy -->
       <div class="setting-group privacy-group">
         <span class="group-title" data-i18n="screenPrivacy">Screen Privacy</span>
+        <select id="cover-style-select" class="text-input" aria-label="Privacy cover style">
+          <option value="readme" data-i18n="coverReadme">README notes</option>
+          <option value="diff" data-i18n="coverDiff">Code review diff</option>
+          <option value="sheet" data-i18n="coverSheet">Spreadsheet</option>
+          <option value="meeting" data-i18n="coverMeeting">Video meeting</option>
+        </select>
         <button type="button" id="btn-privacy-cover" class="btn-primary" data-i18n="showCover">
           Show Cover
         </button>

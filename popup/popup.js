@@ -34,6 +34,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       compactLayout: '紧凑布局 (视口避让)',
       brandMasking: '隐藏网站标识 (品牌遮罩)',
       screenPrivacy: '屏幕隐私防窥',
+      coverReadme: 'README 笔记',
+      coverDiff: '代码评审 Diff',
+      coverSheet: '电子表格',
+      coverMeeting: '视频会议',
       showCover: '显示防窥遮罩',
       hideCover: '退出防窥遮罩',
       shortcuts: '全局快捷键',
@@ -64,6 +68,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       compactLayout: 'Compact layout',
       brandMasking: 'Hide site branding',
       screenPrivacy: 'Screen Privacy',
+      coverReadme: 'README notes',
+      coverDiff: 'Code review diff',
+      coverSheet: 'Spreadsheet',
+      coverMeeting: 'Video meeting',
       showCover: 'Show Cover',
       hideCover: 'Hide Cover',
       shortcuts: 'Keyboard shortcuts',
@@ -86,6 +94,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const compactToggle = document.getElementById('compact-toggle');
   const brandToggle = document.getElementById('brand-toggle');
   const btnPrivacyCover = document.getElementById('btn-privacy-cover');
+  const coverStyleSelect = document.getElementById('cover-style-select');
   const versionEl = document.getElementById('popup-version');
   // Version has a single source of truth: manifest.json.
   try {
@@ -163,6 +172,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     compactToggle.checked = !!settings.compactLayout;
     brandToggle.checked = !!settings.brandMasking;
 
+    if (coverStyleSelect) coverStyleSelect.value = settings.privacyCoverStyle || 'readme';
     btnPrivacyCover.textContent = settings.privacyOverlay ? dict.hideCover : dict.showCover;
     if (settings.privacyOverlay) {
       btnPrivacyCover.style.backgroundColor = '#d9534f';
@@ -288,6 +298,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   brandToggle.addEventListener('change', async () => {
     await window.GedSettings.saveSettings({ brandMasking: brandToggle.checked });
   });
+
+  if (coverStyleSelect) {
+    coverStyleSelect.addEventListener('change', async () => {
+      await window.GedSettings.saveSettings({ privacyCoverStyle: coverStyleSelect.value });
+    });
+  }
 
   btnPrivacyCover.addEventListener('click', async () => {
     const nextCover = !currentSettings.privacyOverlay;

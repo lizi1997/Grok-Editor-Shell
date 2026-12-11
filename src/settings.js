@@ -16,6 +16,7 @@
     brandMasking: false,
     explorerVisible: true,
     privacyOverlay: false,
+    privacyCoverStyle: 'readme', // readme | diff | sheet | meeting
     preset: 'novel', // novel | backend | thesis | meeting | custom
     explorerFiles: [], // applied preset/custom file list; empty = built-in NOVEL tree
     statusBranch: 'main',
@@ -101,6 +102,8 @@
 
   const VALID_PRESETS = [...Object.keys(WORKSPACE_PRESETS), 'custom'];
 
+  const VALID_COVER_STYLES = ['readme', 'diff', 'sheet', 'meeting'];
+
   // Stored values are merged unchecked; normalize so a corrupted or
   // hand-edited storage payload cannot crash consumers (e.g. shell
   // calling .endsWith/.replace on a non-string activeFile).
@@ -115,6 +118,7 @@
       out[key] = !!out[key];
     }
     if (!VALID_PRESETS.includes(out.preset)) out.preset = DEFAULT_SETTINGS.preset;
+    if (!VALID_COVER_STYLES.includes(out.privacyCoverStyle)) out.privacyCoverStyle = DEFAULT_SETTINGS.privacyCoverStyle;
     out.explorerFiles = sanitizeFileList(out.explorerFiles);
     for (const key of ['statusBranch', 'statusLanguage']) {
       if (typeof out[key] !== 'string' || !out[key] || out[key].length > 60) {
