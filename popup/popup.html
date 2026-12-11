@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grok Editor Shell</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header with Language Switcher -->
+    <header class="popup-header">
+      <div class="header-brand">
+        <img src="../assets/icon-48.png" alt="Icon" class="header-icon">
+        <div>
+          <h1 class="header-title">Grok Editor Shell</h1>
+          <span class="header-version" id="popup-version">v0.2.0</span>
+        </div>
+      </div>
+      <div class="lang-switch-group">
+        <button type="button" class="lang-btn" id="lang-btn-zh" title="中文">中</button>
+        <button type="button" class="lang-btn" id="lang-btn-en" title="English">EN</button>
+      </div>
+    </header>
+
+    <!-- Main Settings Form -->
+    <div class="popup-content">
+      <!-- Status Badge -->
+      <div class="status-badge" id="status-badge">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text" data-i18n="statusOff">当前状态：原生 Grok (未启用)</span>
+      </div>
+
+      <!-- Master Toggle -->
+      <div class="setting-group toggle-row">
+        <label for="enable-toggle" class="switch-label" data-i18n="enableEditorMode">Enable Editor Mode</label>
+        <label class="switch">
+          <input type="checkbox" id="enable-toggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- One-Click Standalone Window Button -->
+      <button type="button" id="btn-open-standalone" class="btn-standalone" data-i18n="openStandalone">
+        🚀 独立窗口打开 (Open Window)
+      </button>
+
+      <div class="separator"></div>
+
+      <!-- Theme Selector -->
+      <div class="setting-group">
+        <span class="group-title" data-i18n="theme">Theme</span>
+        <div class="theme-options">
+          <label class="radio-label">
+            <input type="radio" name="theme" value="vscode-light">
+            <span class="radio-custom"></span>
+            <span data-i18n="themeVscodeLight">VSCode Light</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="theme" value="vscode-dark">
+            <span class="radio-custom"></span>
+            <span data-i18n="themeVscodeDark">VSCode Dark</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="theme" value="notepad">
+            <span class="radio-custom"></span>
+            <span data-i18n="themeNotepad">Notepad</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="theme" value="minimal">
+            <span class="radio-custom"></span>
+            <span data-i18n="themeMinimal">Minimal</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="separator"></div>
+
+      <!-- Workspace & File Inputs -->
+      <div class="setting-group">
+        <label for="workspace-input" class="field-label" data-i18n="workspace">Workspace:</label>
+        <input type="text" id="workspace-input" class="text-input" placeholder="NOVEL">
+      </div>
+
+      <div class="setting-group">
+        <label for="file-input" class="field-label" data-i18n="activeFile">Active file:</label>
+        <input type="text" id="file-input" class="text-input" placeholder="chapter_01.md">
+      </div>
+
+      <div class="separator"></div>
+
+      <!-- Layout & Masking Toggles -->
+      <div class="setting-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="auto-standalone-toggle">
+          <span class="checkbox-custom"></span>
+          <span data-i18n="autoStandalone">独立窗口自动启用</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="explorer-toggle">
+          <span class="checkbox-custom"></span>
+          <span data-i18n="explorer">Explorer</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="compact-toggle">
+          <span class="checkbox-custom"></span>
+          <span data-i18n="compactLayout">Compact layout</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="brand-toggle">
+          <span class="checkbox-custom"></span>
+          <span data-i18n="brandMasking">Hide site branding</span>
+        </label>
+      </div>
+
+      <div class="separator"></div>
+
+      <!-- Screen Privacy -->
+      <div class="setting-group privacy-group">
+        <span class="group-title" data-i18n="screenPrivacy">Screen Privacy</span>
+        <button type="button" id="btn-privacy-cover" class="btn-primary" data-i18n="showCover">
+          Show Cover
+        </button>
+      </div>
+
+      <div class="separator"></div>
+
+      <!-- Keyboard Shortcuts Info -->
+      <div class="shortcuts-footer">
+        <span class="shortcuts-title" data-i18n="shortcuts">Keyboard shortcuts</span>
+        <div class="shortcut-item">
+          <kbd>Ctrl+Shift+E</kbd>
+          <span data-i18n="shortcutEditor">Editor Mode</span>
+        </div>
+        <div class="shortcut-item">
+          <kbd>Ctrl+Shift+P</kbd>
+          <span data-i18n="shortcutCover">Screen Cover</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../src/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

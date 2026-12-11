@@ -1,0 +1,62 @@
+/* Grok Editor Shell - Minimal Host Page Adjustments
+ * Strictly scoped to html[data-ged-active="true"]
+ * Does NOT alter textarea, buttons, dialogs, or Grok chat content
+ */
+
+html[data-ged-active="true"] {
+  --ged-top-height: 35px;
+  --ged-tabs-height: 35px;
+  --ged-header-total: 70px;
+  --ged-status-height: 22px;
+  --ged-activity-width: 48px;
+  --ged-explorer-width: 210px;
+  --ged-total-sidebar-width: 258px;
+}
+
+/* Prevent Grok native header and open sidebar from clashing with Editor Shell */
+html[data-ged-active="true"] header:not(#ged-shell-host *),
+html[data-ged-active="true"] [data-testid="sidebar"] {
+  display: none !important;
+}
+
+/* Safe Viewport Padding: ensure Grok chat area starts cleanly below the 70px header and beside sidebar.
+ * Padding is applied to the adapter-tagged page root ONLY. Applying it to both
+ * the root and a nested <main> would double the offset. The <main> fallback
+ * covers the case where findAppRoot() failed and no root was tagged. */
+html[data-ged-active="true"] [data-ged-page-root="true"],
+html[data-ged-active="true"]:not(:has([data-ged-page-root="true"])) main {
+  padding-top: var(--ged-header-total, 70px) !important;
+  padding-bottom: calc(var(--ged-status-height, 22px) + 12px) !important;
+  padding-left: var(--ged-total-sidebar-width, 258px) !important;
+  box-sizing: border-box !important;
+}
+
+html[data-ged-active="true"][data-ged-sidebar-visible="false"] [data-ged-page-root="true"],
+html[data-ged-active="true"][data-ged-sidebar-visible="false"]:not(:has([data-ged-page-root="true"])) main {
+  padding-left: var(--ged-activity-width, 48px) !important;
+}
+
+/* Notepad and Minimal themes have no sidebar, but still render the 35px topbar
+ * plus the 35px tabs bar, so the reserved top offset stays 70px. */
+html[data-ged-active="true"][data-ged-theme="notepad"] [data-ged-page-root="true"],
+html[data-ged-active="true"][data-ged-theme="notepad"]:not(:has([data-ged-page-root="true"])) main,
+html[data-ged-active="true"][data-ged-theme="minimal"] [data-ged-page-root="true"],
+html[data-ged-active="true"][data-ged-theme="minimal"]:not(:has([data-ged-page-root="true"])) main {
+  padding-left: 0 !important;
+  padding-top: var(--ged-header-total, 70px) !important;
+}
+
+/* Optional Compact Layout - Additional padding compression */
+html[data-ged-active="true"][data-ged-compact="true"] [data-ged-page-root="true"],
+html[data-ged-active="true"][data-ged-compact="true"]:not(:has([data-ged-page-root="true"])) main {
+  padding-top: var(--ged-header-total, 70px) !important;
+  padding-bottom: var(--ged-status-height, 22px) !important;
+}
+
+/* Optional Brand Masking - Only applied when user explicitly enables it */
+html[data-ged-active="true"][data-ged-brand-masking="true"] [data-testid="grok-logo"],
+html[data-ged-active="true"][data-ged-brand-masking="true"] [aria-label*="Grok" i]:not(article):not([data-message-author-role]) {
+  opacity: 0.15 !important;
+  filter: grayscale(1) !important;
+  transition: opacity 0.2s ease;
+}
