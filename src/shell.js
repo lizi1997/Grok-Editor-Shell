@@ -273,9 +273,15 @@
         brandMasking: false,
         explorerVisible: true,
         privacyOverlay: false,
+        preset: 'novel',
+        explorerFiles: [],
+        statusBranch: 'main',
+        statusLanguage: 'Markdown',
+        statusErrors: 0,
         language: (typeof navigator !== 'undefined' && navigator.language && navigator.language.toLowerCase().startsWith('zh')) ? 'zh' : 'en'
       };
       this.chaptersExpanded = true;
+      this.collapsedFolders = new Set();
     }
 
     mount() {
@@ -881,7 +887,7 @@
         tabsBarLeftClass = 'no-sidebar';
       }
 
-      const activeFile = this.state.activeFile || 'chapter_01.md';
+      const activeFile = String(this.state.activeFile || 'chapter_01.md').split('/').pop();
       const displayFile = isNotepad ? activeFile.replace(/\.md$/i, '.txt') : activeFile;
       // activeFile comes from a user text input via storage: it is interpolated
       // into innerHTML below, so it must be escaped like workspaceName.
@@ -911,7 +917,44 @@
         activeFileIcon = SVG_ICONS.fileTxt;
       }
 
-      const treeFileIcon = isNotepad ? SVG_ICONS.fileTxt : (isMinimal ? SVG_ICONS.fileClean : SVG_ICONS.fileMd);
+      const baseName = (f) => String(f).split('/').pop();
+      const fileIconFor = (file) => {
+        if (isNotepad) return SVG_ICONS.fileTxt;
+        if (isMinimal) return SVG_ICONS.fileClean;
+        return baseName(file).toLowerCase().endsWith('.md') ? SVG_ICONS.fileMd : SVG_ICONS.fileTxt;
+      };
+      // Explorer tree is data-driven: settings.explorerFiles (preset/custom)
+      // wins; with none stored, fall back to the built-in NOVEL tree below.
+      const effectiveFiles = (Array.isArray(this.state.explorerFiles) && this.state.explorerFiles.length)
+        ? this.state.explorerFiles.map(String)
+        : [...EXPLORER_DATA.chapters.map(f => `${EXPLORER_DATA.chaptersFolder}/${f}`), ...EXPLORER_DATA.rootFiles];
+      const folderOrder = [];
+      const folderMap = new Map();
+      const rootFilesList = [];
+      for (const f of effectiveFiles) {
+        const idx = f.indexOf('/');
+        if (idx > 0) {
+          const folder = f.slice(0, idx);
+          if (!folderMap.has(folder)) { folderMap.set(folder, []); folderOrder.push(folder); }
+          folderMap.get(folder).push(f);
+        } else {
+          rootFilesList.push(f);
+        }
+      }
+      const treeItemHtml = (file, nested) => {
+        const base = baseName(file);
+        const disp = isNotepad ? base.replace(/\.md$/i, '.txt') : base;
+        const isActive = activeFile === base;
+        return `<div class="ged-tree-item ${nested ? 'nested ' : ''}${isActive ? 'active' : ''}" data-file="${this.escapeHtml(file)}" tabindex="0" role="button" ${isActive ? 'aria-current="true"' : ''}>${fileIconFor(file)}<span>${this.escapeHtml(disp)}</span></div>`;
+      };
+      const explorerTreeHtml = folderOrder.map(folder => {
+        const expanded = !this.collapsedFolders.has(folder);
+        return `<div class="ged-tree-section" data-folder="${this.escapeHtml(folder)}" tabindex="0" role="button" aria-expanded="${expanded}">${expanded ? SVG_ICONS.chevronDown : SVG_ICONS.chevronRight}${SVG_ICONS.folder}<span>${this.escapeHtml(folder)}</span></div><div style="display:${expanded ? 'block' : 'none'};">${folderMap.get(folder).map(f => treeItemHtml(f, true)).join('')}</div>`;
+      }).join('') + rootFilesList.map(f => treeItemHtml(f, false)).join('');
+
+      const statusBranchEscaped = this.escapeHtml(this.state.statusBranch || 'main');
+      const statusLanguageEscaped = this.escapeHtml(this.state.statusLanguage || 'Markdown');
+      const statusErrors = (typeof this.state.statusErrors === 'number' && this.state.statusErrors >= 0) ? this.state.statusErrors : 0;
 
       container.innerHTML = `
         <!-- Top Menu Bar -->
@@ -1008,32 +1051,7 @@
             <div class="ged-explorer-header">
               <span>${isZh ? '资源管理器' : 'EXPLORER'}: ${this.escapeHtml(this.state.workspaceName || 'NOVEL')}</span>
             </div>
-            <div class="ged-explorer-tree">
-              <div class="ged-tree-section" id="ged-toggle-chapters" tabindex="0" role="button" aria-expanded="${this.chaptersExpanded}">
-                ${this.chaptersExpanded ? SVG_ICONS.chevronDown : SVG_ICONS.chevronRight}
-                ${SVG_ICONS.folder}
-                <span>${EXPLORER_DATA.chaptersFolder}</span>
-              </div>
-              <div id="ged-chapters-list" style="display: ${this.chaptersExpanded ? 'block' : 'none'};">
-                ${EXPLORER_DATA.chapters.map(file => {
-                  const displayItem = isNotepad ? file.replace(/\.md$/i, '.txt') : file;
-                  return `
-                  <div class="ged-tree-item nested ${activeFile === file ? 'active' : ''}" data-file="${file}" tabindex="0" role="button" ${activeFile === file ? 'aria-current="true"' : ''}>
-                    ${treeFileIcon}
-                    <span>${displayItem}</span>
-                  </div>
-                `;}).join('')}
-              </div>
-
-              ${EXPLORER_DATA.rootFiles.map(file => {
-                const displayItem = isNotepad ? file.replace(/\.md$/i, '.txt') : file;
-                return `
-                <div class="ged-tree-item ${activeFile === file ? 'active' : ''}" data-file="${file}" tabindex="0" role="button" ${activeFile === file ? 'aria-current="true"' : ''}>
-                  ${treeFileIcon}
-                  <span>${displayItem}</span>
-                </div>
-              `;}).join('')}
-            </div>
+            <div class="ged-explorer-tree">${explorerTreeHtml}</div>
           </nav>
         ` : ''}
 
@@ -1051,10 +1069,10 @@
           <div class="ged-statusbar-left">
             <div class="ged-status-item" title="${isZh ? '当前分支' : 'Git branch'}">
               ${SVG_ICONS.git}
-              <span>main</span>
+              <span>${statusBranchEscaped}</span>
             </div>
             <div class="ged-status-item">
-              <span>${isZh ? '0 错误' : '0 errors'}</span>
+              <span>${statusErrors}${isZh ? ' 错误' : ' errors'}</span>
             </div>
           </div>
           <div class="ged-statusbar-right">
@@ -1068,7 +1086,7 @@
               <div class="ged-status-item"><span>${isZh ? '空格: 4' : 'Spaces: 4'}</span></div>
               <div class="ged-status-item"><span>UTF-8</span></div>
               <div class="ged-status-item"><span>LF</span></div>
-              <div class="ged-status-item"><span>Markdown</span></div>
+              <div class="ged-status-item"><span>${statusLanguageEscaped}</span></div>
             `}
           </div>
         </footer>
@@ -1128,21 +1146,26 @@ export const SERVICE_CONFIG = {
     bindEvents() {
       if (!this.shadow) return;
 
-      // Chapters toggle
-      const toggleChapters = this.shadow.querySelector('#ged-toggle-chapters');
-      if (toggleChapters) {
-        toggleChapters.addEventListener('click', () => {
-          this.chaptersExpanded = !this.chaptersExpanded;
+      // Folder sections (chapters/src/draft/...) collapse/expand, generically.
+      const folderSections = this.shadow.querySelectorAll('.ged-tree-section[data-folder]');
+      folderSections.forEach(section => {
+        const toggleFolder = () => {
+          const folder = section.getAttribute('data-folder');
+          if (!folder) return;
+          if (this.collapsedFolders.has(folder)) this.collapsedFolders.delete(folder);
+          else this.collapsedFolders.add(folder);
+          this.chaptersExpanded = !this.collapsedFolders.has('chapters');
           this.render();
           this.bindEvents();
-        });
-        toggleChapters.addEventListener('keydown', (e) => {
+        };
+        section.addEventListener('click', toggleFolder);
+        section.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            toggleChapters.click();
+            toggleFolder();
           }
         });
-      }
+      });
 
       // File items in explorer
       const fileItems = this.shadow.querySelectorAll('.ged-tree-item[data-file]');
@@ -1203,12 +1226,15 @@ export const SERVICE_CONFIG = {
     }
 
     setActiveFile(file) {
-      this.state.activeFile = file;
+      // Tree entries may carry a folder prefix ("src/orders.ts"); the active
+      // file shown in the tab/title is always the basename.
+      const base = String(file).split('/').pop();
+      this.state.activeFile = base;
       if (window.GedTitleManager) {
-        window.GedTitleManager.update({ activeFile: file });
+        window.GedTitleManager.update({ activeFile: base });
       }
       if (window.GedSettings) {
-        window.GedSettings.saveSettings({ activeFile: file });
+        window.GedSettings.saveSettings({ activeFile: base });
       }
       this.render();
       this.bindEvents();

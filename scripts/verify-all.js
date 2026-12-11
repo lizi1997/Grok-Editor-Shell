@@ -58,6 +58,41 @@ for (const key of i18nMatches) {
 }
 console.log('✓ All HTML i18n keys exist in popup.js translation dictionary');
 
+console.log('\n=== STEP 2B: WORKSPACE PRESETS AUDIT ===');
+{
+  const settingsModule = require('../src/settings.js');
+  const presets = settingsModule.WORKSPACE_PRESETS;
+  const validThemes = ['vscode-light', 'vscode-dark', 'notepad', 'minimal'];
+  for (const [id, preset] of Object.entries(presets)) {
+    if (!Array.isArray(preset.files) || preset.files.length === 0) {
+      throw new Error('Preset ' + id + ' must define a non-empty files list');
+    }
+    if (!validThemes.includes(preset.theme)) {
+      throw new Error('Preset ' + id + ' has invalid theme: ' + preset.theme);
+    }
+    if (!preset.workspaceName) {
+      throw new Error('Preset ' + id + ' missing workspaceName');
+    }
+    const basenames = preset.files.map(f => String(f).split('/').pop());
+    if (!basenames.includes(preset.activeFile)) {
+      throw new Error('Preset ' + id + ' activeFile "' + preset.activeFile + '" is not in its files list');
+    }
+  }
+  const sanitized = settingsModule.sanitizeSettings({
+    preset: 'bogus',
+    explorerFiles: [' a.md ', 42, '', 'b.ts', 'a.md'],
+    statusErrors: -5,
+    statusBranch: ''
+  });
+  if (sanitized.preset !== 'novel') throw new Error('Invalid preset must fall back to novel');
+  if (JSON.stringify(sanitized.explorerFiles) !== JSON.stringify(['a.md', 'b.ts'])) {
+    throw new Error('explorerFiles sanitize failed: ' + JSON.stringify(sanitized.explorerFiles));
+  }
+  if (sanitized.statusErrors !== 0) throw new Error('Negative statusErrors must clamp to 0');
+  if (sanitized.statusBranch !== 'main') throw new Error('Empty statusBranch must fall back to default');
+  console.log('✓ Workspace presets self-consistent (' + Object.keys(presets).length + ' presets) and sanitizeSettings verified');
+}
+
 console.log('\n=== STEP 3: TITLE MANAGER (real module) AUDIT ===');
 // Import the REAL title manager instead of re-implementing its logic here:
 // a copied simulation drifted from the implementation once already

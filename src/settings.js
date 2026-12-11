@@ -16,10 +16,90 @@
     brandMasking: false,
     explorerVisible: true,
     privacyOverlay: false,
+    preset: 'novel', // novel | backend | thesis | meeting | custom
+    explorerFiles: [], // applied preset/custom file list; empty = built-in NOVEL tree
+    statusBranch: 'main',
+    statusLanguage: 'Markdown',
+    statusErrors: 0,
     language: (typeof navigator !== 'undefined' && navigator.language && navigator.language.toLowerCase().startsWith('zh')) ? 'zh' : 'en'
   };
 
   const VALID_THEMES = ['vscode-light', 'vscode-dark', 'notepad', 'minimal'];
+
+  // Workspace presets: one click writes the whole disguise profile (name,
+  // file tree, active file, theme, status-bar text) into the settings above.
+  // `files` entries may contain one folder prefix ("chapters/chapter_01.md");
+  // the shell groups by that prefix. activeFile is always the basename.
+  const WORKSPACE_PRESETS = {
+    novel: {
+      workspaceName: 'NOVEL',
+      theme: 'vscode-light',
+      activeFile: 'chapter_01.md',
+      statusBranch: 'main',
+      statusLanguage: 'Markdown',
+      statusErrors: 0,
+      files: [
+        'chapters/chapter_01.md',
+        'chapters/chapter_02.md',
+        'chapters/chapter_03.md',
+        'chapters/chapter_07.md',
+        'outline.md',
+        'characters.md',
+        'world.md',
+        'timeline.md',
+        'notes.md'
+      ]
+    },
+    backend: {
+      workspaceName: 'backend',
+      theme: 'vscode-dark',
+      activeFile: 'orders.ts',
+      statusBranch: 'feat/grok-shell',
+      statusLanguage: 'TypeScript',
+      statusErrors: 0,
+      files: [
+        'src/server.ts',
+        'src/auth.ts',
+        'src/orders.ts',
+        'src/db.ts',
+        'package.json',
+        'README.md',
+        'docker-compose.yml'
+      ]
+    },
+    thesis: {
+      workspaceName: 'THESIS',
+      theme: 'vscode-light',
+      activeFile: 'chapter_01.md',
+      statusBranch: 'main',
+      statusLanguage: 'LaTeX',
+      statusErrors: 0,
+      files: [
+        'draft/chapter_01.md',
+        'draft/chapter_02.md',
+        'draft/results.md',
+        'references.bib',
+        'outline.md',
+        'notes.md'
+      ]
+    },
+    meeting: {
+      workspaceName: 'MEETING',
+      theme: 'minimal',
+      activeFile: '2026-12-11-standup.md',
+      statusBranch: 'main',
+      statusLanguage: 'Markdown',
+      statusErrors: 0,
+      files: [
+        '2026-12-11-standup.md',
+        'sprint-backlog.md',
+        'decisions.md',
+        'action-items.md'
+      ]
+    }
+  };
+
+  const VALID_PRESETS = [...Object.keys(WORKSPACE_PRESETS), 'custom'];
 
   // Stored values are merged unchecked; normalize so a corrupted or
   // hand-edited storage payload cannot crash consumers (e.g. shell
@@ -33,6 +113,30 @@
     if (out.language !== 'zh' && out.language !== 'en') out.language = DEFAULT_SETTINGS.language;
     for (const key of ['enabled', 'autoStandalone', 'compactLayout', 'brandMasking', 'explorerVisible', 'privacyOverlay']) {
       out[key] = !!out[key];
+    }
+    if (!VALID_PRESETS.includes(out.preset)) out.preset = DEFAULT_SETTINGS.preset;
+    out.explorerFiles = sanitizeFileList(out.explorerFiles);
+    for (const key of ['statusBranch', 'statusLanguage']) {
+      if (typeof out[key] !== 'string' || !out[key] || out[key].length > 60) {
+        out[key] = DEFAULT_SETTINGS[key];
+      }
+    }
+    const errors = Number(out.statusErrors);
+    out.statusErrors = Number.isFinite(errors) ? Math.min(999, Math.max(0, Math.floor(errors))) : DEFAULT_SETTINGS.statusErrors;
+    return out;
+  }
+
+  function sanitizeFileList(value) {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of value) {
+      if (typeof item !== 'string') continue;
+      const clean = item.trim().slice(0, 120);
+      if (!clean || seen.has(clean)) continue;
+      seen.add(clean);
+      out.push(clean);
+      if (out.length >= 60) break;
     }
     return out;
   }
@@ -98,6 +202,7 @@
   // Export to global scope for content scripts and popup
   const GedSettings = {
     DEFAULT_SETTINGS,
+    WORKSPACE_PRESETS,
     sanitizeSettings,
     loadSettings,
     saveSettings,
