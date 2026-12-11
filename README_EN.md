@@ -130,7 +130,7 @@ grok-editor-shell/
 │   └── page.css               # Minimal Scoped Host Page Styles
 ├── popup/                     # Toolbar Popup Controller
 ├── scripts/                   # Standalone Launchers, Shortcut Creators & verify-all.js
-└── docs/                      # Technical Architecture & Testing Guides
+└── AGENTS.md                  # Repository developer guide
 ```
 
 ---

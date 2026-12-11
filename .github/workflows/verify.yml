@@ -1,0 +1,21 @@
+name: Verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Static verification (manifest, i18n, title logic, forbidden tokens)
+        run: node scripts/verify-all.js
+      - name: Syntax-check all extension scripts
+        run: |
+          for f in src/settings.js src/title-manager.js src/grok-adapter.js src/shell.js src/content.js popup/popup.js scripts/package-zip.js; do
+            node --check "$f"
+          done

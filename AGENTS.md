@@ -28,12 +28,12 @@
   → shell render()+bindEvents() 重渲染
 ```
 
-关闭时必须完整回滚：卸载 Shadow Host、清除全部 `data-ged-*` 属性、还原原标题/favicon（见 `docs/testing.md` 第 4 节）。
+关闭时必须完整回滚：卸载 Shadow Host、清除全部 `data-ged-*` 属性、还原原标题/favicon。
 
 ## 硬约束与易踩的坑
 
 - **低侵入是不变量。** 不得修改 Grok 的 React DOM、输入框、消息流，不得拦截请求/读取 Cookie/Token。`scripts/verify-all.js` 会对 `eval(`、`chrome.cookies`、`webRequest`、CDN 外链直接报错。
-- **主题只有一个来源：`src/shell.js` 内嵌的 `THEMES_CSS` 对象**，同步注入 Shadow Root（没有 `themes/` 目录，不要再造第二份拷贝；`docs/architecture.md` 若与此冲突以代码为准）。
+- **主题只有一个来源：`src/shell.js` 内嵌的 `THEMES_CSS` 对象**，同步注入 Shadow Root（没有 `themes/` 目录，不要再造第二份拷贝；任何文档若与此冲突以代码为准）。
 - **标题监听只能盯 `<title>` 元素**（`title-manager.js` 的 MutationObserver），绝不能扩到 `body`——Grok 流式输出时那会引发监听风暴；且改标题要有 `isApplying` 防回环。
 - **资源管理器是写死的假数据**（`shell.js` 的 `EXPLORER_DATA`）。点击文件只改 `activeFile` 设置、标签文案与页标题，不跳转 Grok。
 - **渲染是 `render()` 全量重建 + `bindEvents()` 重新绑定的模式**（如 `setActiveFile`/`toggleExplorer`）。新增交互元素时必须在 `bindEvents()` 里绑定，否则重渲染后失效。
@@ -51,6 +51,5 @@ scripts\launch-grok-editor.bat   # 以 --app 独立窗口模式启动 grok.com�
 
 ## 验证注意事项
 
-- `scripts/verify-all.js` 只做静态审计：manifest 权限、版本号（`manifest.json` 与弹窗回退文案须一致）、图标/脚本存在、弹窗 i18n 键完整性、禁用词扫描、文档存在；标题逻辑直接 `require` 真实 `title-manager.js` 测试。它不覆盖任何浏览器行为，布局类问题仍需按 `docs/testing.md` 手工验。改版本号只改 `manifest.json` 与 `popup/popup.html` 的回退文案，并记入 `CHANGELOG.md`。
-- 功能正确性靠 `docs/testing.md` 手工清单：重点验开启状态下输入法（IME）打字、`Shift+Enter`/`Enter`、流式输出、Markdown 代码复制、模型/附件控件，以及关闭后的完整回滚。
-- `docs/architecture.md` 与 README 方向可信，但具体实现细节（尤其是主题加载方式）以代码为准。
+- `scripts/verify-all.js` 只做静态审计：manifest 权限、版本号（`manifest.json` 与弹窗回退文案须一致）、图标/脚本存在、弹窗 i18n 键完整性、禁用词扫描、文档存在；标题逻辑直接 `require` 真实 `title-manager.js` 测试。它不覆盖任何浏览器行为，布局类问题仍需手工验。改版本号只改 `manifest.json` 与 `popup/popup.html` 的回退文案。
+- 功能正确性靠手工清单：重点验开启状态下输入法（IME）打字、`Shift+Enter`/`Enter`、流式输出、Markdown 代码复制、模型/附件控件，以及关闭后的完整回滚。
