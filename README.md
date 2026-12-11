@@ -145,11 +145,10 @@ grok-editor-shell/
 │   ├── launch-grok-editor.bat # Chrome App Mode 启动脚本
 │   ├── generate-icons.js      # 离线图标生成工具
 │   ├── verify-all.js          # 静态验证脚本（node scripts/verify-all.js）
-│   └── create-shortcut.*      # 桌面快捷方式创建器（js/ps1/vbs）
+│   ├── create-shortcut.*      # 桌面快捷方式创建器（js/ps1/vbs）
+│   └── package-zip.js         # 扩展 zip 打包脚本
 │
-└── docs/                      # 深度技术与测试文档
-    ├── architecture.md        # 架构设计、隔离机制与安全模型
-    └── testing.md             # 全场景功能测试清单
+└── AGENTS.md                  # 仓库开发指南
 ```
 
 ---

@@ -128,9 +128,8 @@ for (const f of ['popup/popup.html', 'popup/popup.css']) {
 console.log('\n=== STEP 5: DOCUMENTATION AUDIT ===');
 if (!fs.existsSync(path.join(rootDir, 'README.md'))) throw new Error('Missing README.md');
 if (!fs.existsSync(path.join(rootDir, 'README_EN.md'))) throw new Error('Missing README_EN.md');
-if (!fs.existsSync(path.join(rootDir, 'docs', 'architecture.md'))) throw new Error('Missing architecture.md');
-if (!fs.existsSync(path.join(rootDir, 'docs', 'testing.md'))) throw new Error('Missing testing.md');
-console.log('✓ Bilingual README.md & README_EN.md and docs verified');
+if (!fs.existsSync(path.join(rootDir, 'AGENTS.md'))) throw new Error('Missing AGENTS.md');
+console.log('✓ Bilingual README.md & README_EN.md and AGENTS.md verified');
 
 console.log('\n========================================');
 console.log('ALL VERIFICATION STAGES PASSED CLEANLY!');
