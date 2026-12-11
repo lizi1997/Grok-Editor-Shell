@@ -93,6 +93,7 @@ If you prefer a standalone desktop window without browser URL bars, tabs, or boo
 | :--- | :--- | :--- |
 | **`Ctrl + Shift + E`** | **Toggle Editor Mode** | Seamlessly switch between native Grok and the editor shell |
 | **`Ctrl + Shift + P`** | **Toggle Privacy Cover** | Instantly overlay fake project notes (`README.md`) on screen |
+| **`Esc`** | **Exit Privacy Cover** | Dismiss the cover immediately while it is shown |
 
 *(On macOS, `Command + Shift + E` and `Command + Shift + P` are automatically mapped.)*
 
@@ -105,10 +106,12 @@ Click the extension icon in the Chrome toolbar to configure:
 - **Enable Editor Mode**: Master on/off switch.
 - **Theme**: Choose between VSCode Light, VSCode Dark, Notepad, Minimal.
 - **Workspace**: Customize the visual workspace directory title (e.g. `NOVEL`, `MY-PROJECT`).
+- **Workspace preset**: One-click profiles for Novel / Backend / Thesis / Meeting (file tree, active file, theme and status text switch together), or pick Custom and edit the file list (one file per line).
 - **Active file**: Set the active filename shown in tab and title bar.
 - **Explorer**: Toggle the left sidebar explorer visibility.
 - **Compact layout**: Optional viewport offset adjustment.
 - **Hide site branding**: Optional subtle dimming of top Grok logos.
+- **Screen Privacy**: Choose the cover disguise (README notes / Code review diff / Spreadsheet / Video meeting) and toggle it. In standalone windows the shell top bar also shows window buttons that summon the cover.
 
 ---
 

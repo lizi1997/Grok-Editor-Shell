@@ -93,6 +93,7 @@
 | :--- | :--- | :--- |
 | **`Ctrl + Shift + E`** | 切换编辑器外壳 (ON / OFF) | 一键在原生 Grok 与编辑器外观之间无缝切换 |
 | **`Ctrl + Shift + P`** | 切换屏幕隐私遮罩 (Cover) | 在工位或公共场合需要快速遮挡对话内容时使用 |
+| **`Esc`** | 退出隐私遮罩 | 遮罩显示时按 Esc 立即恢复 |
 
 *注：Mac 系统上自动支持 `Command + Shift + E` 和 `Command + Shift + P`。*
 
@@ -105,10 +106,12 @@
 - **Enable Editor Mode**：全局开启/关闭外壳。
 - **Theme**：切换 4 款预置主题（VSCode Light / VSCode Dark / Notepad / Minimal）。
 - **Workspace**：自定义左侧资源管理器的工作区名称（默认为 `NOVEL`，可修改为 `MY-PROJECT`、`backend` 等）。
+- **Workspace preset**：一键切换小说 / 后端 / 论文 / 会议四套工作区预设（文件树、活动文件、主题与状态栏文案打包切换），或选“自定义”后在下方文本框按每行一个文件编辑文件列表。
 - **Active file**：当前活动文件名。
 - **Explorer**：控制左侧资源管理器侧边栏的显示/隐藏。
 - **Compact layout**：紧凑布局模式（可选微调底层 Grok 边缘避让）。
 - **Hide site branding**：品牌掩码（可选弱化顶部网站 Logo）。
+- **Screen Privacy**：选择隐私遮罩的伪装样式（README 笔记 / 代码评审 Diff / 电子表格 / 视频会议），并一键显示/隐藏遮罩。独立窗口模式下外壳顶栏还会出现一组窗口按钮，点击即呼出遮罩。
 
 ---
 
